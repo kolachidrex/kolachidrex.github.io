@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drex AI Studio</title>
+  <link rel="icon" href="ic_drex_launcher.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#060608',
+            surface: '#0F0F13',
+            panel: '#15151B',
+            gold: { 300: '#F6E08A', 400: '#E8C55B', 500: '#D4AF37', 600: '#AA8620' },
+            crimson: '#E11D48'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #060608; color: #F5F5F7; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .gold-glow { box-shadow: 0 0 36px rgba(212, 175, 55, 0.45), 0 0 80px rgba(212, 175, 55, 0.18); }
+    .gold-text { background: linear-gradient(135deg, #F6E08A, #D4AF37, #AA8620); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.28); border-radius: 99px; }
+    @keyframes splashPulse { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(212,175,55,.55)); } 50% { transform: scale(1.06); filter: drop-shadow(0 0 38px rgba(246,224,138,.85)); } }
+    .splash-logo { animation: splashPulse 1.5s ease-in-out infinite; }
+    #splash.hide { opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex bg-obsidian text-zinc-100">
+
+  <!-- 1.5s Animated Splash Screen -->
+  <div id="splash" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-obsidian">
+    <div class="w-24 h-24 rounded-3xl p-2 border border-gold-500/40 bg-panel gold-glow splash-logo flex items-center justify-center">
+      <img src="ic_drex_launcher.png" alt="Drex Logo" class="w-full h-full object-cover rounded-2xl" />
+    </div>
+    <h1 class="mt-6 text-4xl font-black tracking-[0.35em] gold-text">DREX</h1>
+    <p class="mt-2 text-xs uppercase tracking-[0.3em] text-zinc-500">AI Studio</p>
+  </div>
+
+  <!-- Mobile Floating Menu Button & Backdrop -->
+  <button id="mobileMenuBtn" onclick="toggleSidebar(true)" aria-label="Open menu"
+    class="md:hidden fixed top-4 left-4 z-30 w-11 h-11 rounded-full bg-panel/95 border border-gold-500/35 flex items-center justify-center text-gold-400 shadow-lg backdrop-blur">
+    <i data-lucide="menu" class="w-5 h-5"></i>
+  </button>
+  <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-30 bg-black/70 backdrop-blur-sm md:hidden"></div>
+
+  <!-- Remy-Style Luxury Black & Gold Sidebar -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 shrink-0 bg-surface border-r border-gold-500/20 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-4 flex items-center justify-between border-b border-white/5">
+      <div class="flex items-center gap-3">
+        <img src="ic_drex_launcher.png" alt="Drex" class="w-10 h-10 rounded-xl border border-gold-500/40 object-cover" />
+        <div>
+          <div class="font-extrabold tracking-widest text-sm gold-text">DREX</div>
+          <div class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">AI Studio</div>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <!-- Scrollable Navigation -->
+    <div class="flex-1 overflow-y-auto custom-scroll px-3 py-4 space-y-5">
+      <!-- TABS -->
+      <div>
+        <div class="px-3 mb-2 text-[10px] font-bold tracking-[0.2em] text-zinc-500">TABS</div>
+        <nav class="space-y-1" id="navTabs">
+          <button data-tab="chat" onclick="switchTab('chat')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="message-square" class="w-4 h-4"></i>Main Chat</span>
+          </button>
+          <button data-tab="train" onclick="switchTab('train')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="brain" class="w-4 h-4"></i>Drex Chat (Train)</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/30">AI</span>
+          </button>
+          <button data-tab="ideas" onclick="switchTab('ideas')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="lightbulb" class="w-4 h-4"></i>Ideas</span>
+          </button>
+          <button data-tab="video" onclick="switchTab('video')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="clapperboard" class="w-4 h-4"></i>Video</span>
+          </button>
+          <button data-tab="image" onclick="switchTab('image')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="image" class="w-4 h-4"></i>Image</span>
+          </button>
+          <button data-tab="library" onclick="switchTab('library')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="bookmark" class="w-4 h-4"></i>Library</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- MORE -->
+      <div>
+        <div class="px-3 mb-2 text-[10px] font-bold tracking-[0.2em] text-zinc-500">MORE</div>
+        <nav class="space-y-1">
+          <button data-tab="pro" onclick="switchTab('pro')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="crown" class="w-4 h-4"></i>Drex Pro Mode</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-gold-500 to-gold-300 text-black">PRO</span>
+          </button>
+          <button data-tab="tokens" onclick="switchTab('tokens')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="coins" class="w-4 h-4"></i>Re-Tokens</span>
+          </button>
+          <button data-tab="admin" onclick="switchTab('admin')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="shield" class="w-4 h-4"></i>Admin</span>
+          </button>
+          <button data-tab="account" onclick="switchTab('account')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-sm transition">
+            <span class="flex items-center gap-3"><i data-lucide="user" class="w-4 h-4"></i>Account</span>
+          </button>
+          <button onclick="logoutDemo()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm text-crimson hover:bg-crimson/10 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>Logout
+          </button>
+        </nav>
+      </div>
+
+      <!-- SIDE CHATS -->
+      <div>
+        <div class="px-3 mb-2 text-[10px] font-bold tracking-[0.2em] text-zinc-500">SIDE CHATS</div>
+        <div id="sideChatList" class="space-y-1"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar: Circular Settings Gear, Rounded Search Pill, Circular New Chat -->
+    <div class="p-3 border-t border-white/5 flex items-center gap-2">
+      <button onclick="openSettings()" title="Settings" class="w-10 h-10 shrink-0 rounded-full bg-panel border border-gold-500/25 flex items-center justify-center text-gold-400 hover:bg-gold-500/15 transition">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+      </button>
+      <div class="flex-1 flex items-center gap-2 px-3 h-10 rounded-full bg-panel border border-white/10 focus-within:border-gold-500/50">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 shrink-0"></i>
+        <input id="sideSearch" oninput="renderSideChats()" placeholder="Search..." class="bg-transparent text-xs outline-none w-full text-zinc-200 placeholder:text-zinc-500" />
+      </div>
+      <button onclick="newChat()" title="New Chat" class="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 text-black flex items-center justify-center hover:brightness-110 transition shadow">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+    <!-- Top Header -->
+    <header class="h-16 px-4 md:px-6 pl-16 md:pl-6 border-b border-white/5 bg-surface/60 backdrop-blur flex items-center justify-between shrink-0">
+      <div>
+        <h2 id="pageTitle" class="text-base font-bold gold-text">Main Chat</h2>
+        <p id="pageSubtitle" class="text-[11px] text-zinc-500">Luxury Black &amp; Gold Intelligence</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-panel border border-gold-500/25 text-xs text-gold-300">
+          <i data-lucide="coins" class="w-3.5 h-3.5"></i><span id="tokenBadge">1,250</span> Re-Tokens
+        </span>
+        <span id="apiStatus" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-400">Local Engine</span>
+      </div>
+    </header>
+
+    <!-- Dynamic Views Container -->
+    <div id="views" class="flex-1 overflow-hidden flex flex-col">
+
+      <!-- MAIN CHAT VIEW -->
+      <section id="view-chat" class="view flex-1 flex flex-col overflow-hidden">
+        <div id="chatMessages" class="flex-1 overflow-y-auto custom-scroll p-4 md:p-6 space-y-4"></div>
+        <div class="p-4 border-t border-white/5 bg-surface/50">
+          <form onsubmit="sendMessage(event)" class="max-w-4xl mx-auto flex items-center gap-2 bg-panel border border-gold-500/25 rounded-full p-1.5 pl-4 focus-within:border-gold-400">
+            <input id="chatInput" placeholder="Ask Drex AI anything..." class="flex-1 bg-transparent outline-none text-sm text-white placeholder:text-zinc-500" autocomplete="off" />
+            <button type="submit" class="px-4 py-2 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black text-xs font-bold flex items-center gap-1.5 hover:brightness-110 transition">
+              Send <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TRAIN DREX VIEW -->
+      <section id="view-train" class="view hidden flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-panel border border-gold-500/25 rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-gold-300 flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i>Persona &amp; System Prompt</h3>
+              <button onclick="savePersona()" class="px-3.5 py-1.5 rounded-full bg-gold-500 text-black text-xs font-bold">Save Persona</button>
+            </div>
+            <textarea id="personaInput" rows="3" class="w-full rounded-xl bg-obsidian border border-white/10 p-3 text-sm outline-none focus:border-gold-500/50"></textarea>
+          </div>
+
+          <div class="bg-panel border border-gold-500/25 rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-gold-300 flex items-center gap-2"><i data-lucide="database" class="w-4 h-4"></i>Q&amp;A Training Rules (localStorage)</h3>
+              <button onclick="copyJSONL()" class="px-3.5 py-1.5 rounded-full border border-gold-500/40 text-gold-300 text-xs font-semibold hover:bg-gold-500/10 flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>Copy JSONL Dataset
+              </button>
+            </div>
+            <div class="grid md:grid-cols-2 gap-3 mb-3">
+              <input id="ruleQ" placeholder="User question / trigger phrase..." class="rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm outline-none focus:border-gold-500/50" />
+              <input id="ruleA" placeholder="Ideal Drex reply..." class="rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm outline-none focus:border-gold-500/50" />
+            </div>
+            <button onclick="addRule()" class="px-4 py-2 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black text-xs font-bold">+ Add Rule</button>
+            <div id="rulesList" class="mt-4 space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IDEAS VIEW -->
+      <section id="view-ideas" class="view hidden flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+        <div class="max-w-4xl mx-auto">
+          <div class="flex flex-wrap gap-2 mb-5">
+            <input id="ideaTopic" placeholder="Enter a topic (e.g. YouTube Shorts, SaaS, Branding)..." class="flex-1 min-w-[220px] rounded-full bg-panel border border-gold-500/25 px-4 py-2.5 text-sm outline-none focus:border-gold-400" />
+            <button onclick="generateIdeas()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black text-xs font-bold">Generate Ideas</button>
+          </div>
+          <div id="ideasGrid" class="grid sm:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- VIDEO VIEW -->
+      <section id="view-video" class="view hidden flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+        <div class="max-w-3xl mx-auto bg-panel border border-gold-500/25 rounded-2xl p-6 space-y-4">
+          <h3 class="font-bold text-gold-300 flex items-center gap-2"><i data-lucide="clapperboard" class="w-4 h-4"></i>Video Prompt Studio</h3>
+          <textarea id="videoPrompt" rows="3" placeholder="Describe your cinematic scene, camera motion, lighting..." class="w-full rounded-xl bg-obsidian border border-white/10 p-3 text-sm outline-none focus:border-gold-500/50"></textarea>
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="videoRatio" class="rounded-full bg-obsidian border border-white/10 px-4 py-2 text-xs">
+              <option>16:9 Cinema</option><option>9:16 Reels / Shorts</option><option>1:1 Square</option>
+            </select>
+            <button onclick="generateVideoConcept()" class="px-5 py-2 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black text-xs font-bold">Build Storyboard</button>
+          </div>
+          <div id="videoOutput" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- IMAGE VIEW -->
+      <section id="view-image" class="view hidden flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+        <div class="max-w-3xl mx-auto bg-panel border border-gold-500/25 rounded-2xl p-6 space-y-4">
+          <h3 class="font-bold text-gold-300 flex items-center gap-2"><i data-lucide="image" class="w-4 h-4"></i>Image Prompt Studio</h3>
+          <input id="imagePrompt" placeholder="e.g. Obsidian matte supercar under golden neon lights..." class="w-full rounded-full bg-obsidian border border-white/10 px-4 py-2.5 text-sm outline-none focus:border-gold-500/50" />
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="imageStyle" class="rounded-full bg-obsidian border border-white/10 px-4 py-2 text-xs">
+              <option>Luxury Editorial</option><option>Photorealistic 8K</option><option>Minimalist 3D Gold</option><option>Cyberpunk Noir</option>
+            </select>
+            <button onclick="generateImageCard()" class="px-5 py-2 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black text-xs font-bold">Create Concept</button>
+          </div>
+          <div id="imageOutput" class="grid sm:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- LIBRARY VIEW -->
+      <section id="view-library" class="view hidden flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+        <div class="max-w-4xl mx-auto">
+          <div id="libraryList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- PRO MODE VIEW -->
+      <section id="view-pro" class="view hidden flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+        <div class="max-w-3xl mx-auto bg-gradient-to-br from-panel via-surface to-obsidian border border-gold-500/40 rounded-3xl p-8 text-center gold-glow">
+          <span class="inline-block px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-bold mb-4">DREX PRO MODE</span>
+          <h3 class="text-3xl font-black gold-text mb-3">Unlock Unlimited Creativity</h3>
+          <p class="text-sm text-zinc-400 max-w-lg mx-auto mb-6">Priority reasoning, custom Cloud API routing, unlimited Q&amp;A training rules, and instant JSONL dataset export.</p>
+          <div class="grid sm:grid-cols-3 gap-3 text-left mb-6">
+            <div class="p-4 rounded-2xl bg-obsidian/80 border border-white/10"><div class="font-bold text-gold-300 text-sm">Fast Lane</div><div class="text-xs text-zinc-400 mt-1">Low-latency responses</div></div>
+            <div class="p-4 rounded-2xl bg-obsidian/80 border border-white/10"><div class="font-bold text-gold-300 text-sm">Custom AI</div><div class="text-xs text-zinc-400 mt-1">Bring your own API key</div></div>
+            <div class="p-4 rounded-2xl bg-obsidian/80 border border-white/10"><div class="font-bold text-gold-300 text-sm">JSONL Export</div><div class="text-xs text-zinc-400 mt-1">Fine-tune ready datasets</div></div>
+          </div>
+          <button onclick="activatePro()" class="px-6 py-3 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black font-bold text-sm">Toggle Pro Preview</button>
+          <p id="proStatus" class="text-xs text-zinc-400 mt-3"></p>
+        </div>
+      </section>
+
+      <!-- RE-TOKENS VIEW -->
+      <section id="view-tokens" class="view hidden flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+        <div class="max-w-3xl mx-auto bg-panel border border-gold-500/25 rounded-2xl p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs uppercase tracking-widest text-zinc-500">Available Balance</div>
+              <div class="text-4xl font-black gold-text mt-1"><span id="tokensBig">1,250</span></div>
+            </div>
+            <button onclick="claimTokens()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black text-xs font-bold">+ Claim Daily 250</button>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-obsidian border border-white/10">Chat Reply: <b class="text-gold-300">5 tokens</b></div>
+            <div class="p-3 rounded-xl bg-obsidian border border-white/10">Image Prompt: <b class="text-gold-300">15 tokens</b></div>
+            <div class="p-3 rounded-xl bg-obsidian border border-white/10">Video Storyboard: <b class="text-gold-300">25 tokens</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN PANEL VIEW -->
+      <section id="view-admin" class="view hidden flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+        <div class="max-w-3xl mx-auto bg-panel border border-gold-500/25 rounded-2xl p-6 space-y-4">
+          <h3 class="font-bold text-gold-300 flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4"></i>Admin Panel — Optional HTTPS Cloud API</h3>
+          <p class="text-xs text-zinc-400">Configure an OpenAI-compatible HTTPS endpoint to route Main Chat replies to a live cloud model. Leave blank to use the built-in local Drex engine.</p>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs text-zinc-400 block mb-1">HTTPS API URL</label>
+              <input id="apiUrl" placeholder="https://api.example.com/v1/chat/completions" class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm outline-none focus:border-gold-500/50" />
+            </div>
+            <div>
+              <label class="text-xs text-zinc-400 block mb-1">API Key (stored locally in browser)</label>
+              <input id="apiKey" type="password" placeholder="sk-..." class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm outline-none focus:border-gold-500/50" />
+            </div>
+            <div>
+              <label class="text-xs text-zinc-400 block mb-1">Model Name</label>
+              <input id="apiModel" placeholder="gpt-4o-mini" class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm outline-none focus:border-gold-500/50" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="saveAdmin()" class="px-5 py-2 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black text-xs font-bold">Save API Config</button>
+            <button onclick="clearAdmin()" class="px-4 py-2 rounded-full border border-white/15 text-zinc-300 text-xs">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACCOUNT VIEW -->
+      <section id="view-account" class="view hidden flex-1 overflow-y-auto custom-scroll p-4 md:p-6">
+        <div class="max-w-2xl mx-auto bg-panel border border-gold-500/25 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-4">
+            <img src="ic_drex_launcher.png" alt="Avatar" class="w-16 h-16 rounded-2xl border border-gold-500/40 object-cover" />
+            <div>
+              <div class="font-bold text-lg text-white">kolachidrex</div>
+              <div class="text-xs text-gold-300">Drex AI Studio Creator</div>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-white/5">
+            <div class="p-3 rounded-xl bg-obsidian">Saved Chats: <b id="statChats" class="text-gold-300">0</b></div>
+            <div class="p-3 rounded-xl bg-obsidian">Training Rules: <b id="statRules" class="text-gold-300">0</b></div>
+            <div class="p-3 rounded-xl bg-obsidian">Library Items: <b id="statLib" class="text-gold-300">0</b></div>
+            <div class="p-3 rounded-xl bg-obsidian">Mode: <b id="statPro" class="text-gold-300">Standard</b></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-panel border border-gold-500/35 rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold gold-text flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4"></i>Studio Settings</h3>
+        <button onclick="closeSettings()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 rounded-2xl bg-obsidian border border-gold-500/20 flex items-center justify-between gap-3">
+        <div>
+          <div class="font-semibold text-sm text-white">Drex AI Android APK</div>
+          <div class="text-[11px] text-zinc-400">Get the mobile studio experience</div>
+        </div>
+        <a href="drex-ai-studio.apk" download
+          class="px-3.5 py-2 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black text-xs font-bold shrink-0">Download</a>
+      </div>
+      <button onclick="resetAllData()" class="w-full py-2.5 rounded-full border border-crimson/50 text-crimson text-xs font-bold hover:bg-crimson/10 transition">
+        Reset All Local Data
+      </button>
+    </div>
+  </div>
+
+  <!-- Teach / Fix Modal -->
+  <div id="teachModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-panel border border-gold-500/35 rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold gold-text">Teach / Fix Drex Reply</h3>
+        <button onclick="closeTeach()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="teachQ" placeholder="Question / Prompt" class="w-full rounded-xl bg-obsidian border border-white/10 px-3.5 py-2.5 text-sm outline-none" />
+      <textarea id="teachA" rows="4" placeholder="Corrected Drex answer..." class="w-full rounded-xl bg-obsidian border border-white/10 p-3 text-sm outline-none"></textarea>
+      <button onclick="saveTeachRule()" class="w-full py-2.5 rounded-full bg-gradient-to-r from-gold-400 to-gold-600 text-black text-xs font-bold">Save Training Rule</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-full bg-gold-500 text-black text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const KEY = 'drex_studio_v1';
+    const defaultState = {
+      chats: [{ id: 'c1', title: 'Welcome to Drex', messages: [{ role: 'assistant', text: 'Welcome to Drex AI Studio. Ask me anything, train custom replies in Drex Chat (Train), or connect your own HTTPS Cloud API in Admin.' }] }],
+      activeChatId: 'c1',
+      rules: [{ q: 'who made you', a: 'I am Drex AI Studio, crafted with luxury black & gold design for kolachidrex.' }],
+      persona: 'You are Drex AI, a sharp, concise, luxury AI studio assistant.',
+      library: [],
+      tokens: 1250,
+      pro: false,
+      admin: { url: '', key: '', model: 'gpt-4o-mini' }
+    };
+    let state = loadState();
+
+    function loadState() {
+      try { return { ...defaultState, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
+      catch { return structuredClone(defaultState); }
+    }
+    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); updateStats(); }
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden', !open);
+    }
+
+    const titles = {
+      chat: ['Main Chat', 'Luxury Black & Gold Intelligence'],
+      train: ['Drex Chat (Train)', 'Teach custom Q&A rules & export JSONL'],
+      ideas: ['Ideas', 'Brainstorm concepts instantly'],
+      video: ['Video', 'Cinematic storyboard generator'],
+      image: ['Image', 'Visual concept prompt builder'],
+      library: ['Library', 'Your saved Drex responses'],
+      pro: ['Drex Pro Mode', 'Unlock studio power features'],
+      tokens: ['Re-Tokens', 'Manage your studio balance'],
+      admin: ['Admin', 'Optional HTTPS Cloud API settings'],
+      account: ['Account', 'Profile & local stats']
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('bg-gold-500/20', active);
+        b.classList.toggle('text-gold-300', active);
+        b.classList.toggle('border', active);
+        b.classList.toggle('border-gold-500/40', active);
+        b.classList.toggle('text-zinc-300', !active);
+        b.classList.toggle('hover:bg-white/5', !active);
+      });
+      document.getElementById('pageTitle').textContent = titles[tab][0];
+      document.getElementById('pageSubtitle').textContent = titles[tab][1];
+      toggleSidebar(false);
+      if (tab === 'chat') renderChat();
+      if (tab === 'train') renderTrain();
+      if (tab === 'library') renderLibrary();
+      if (tab === 'admin') renderAdmin();
+      lucide.createIcons();
+    }
+
+    function activeChat() {
+      let c = state.chats.find(x => x.id === state.activeChatId);
+      if (!c) { c = state.chats[0]; state.activeChatId = c?.id; }
+      return c;
+    }
+
+    function renderSideChats() {
+      const q = (document.getElementById('sideSearch').value || '').toLowerCase();
+      const box = document.getElementById('sideChatList');
+      const items = state.chats.filter(c => c.title.toLowerCase().includes(q));
+      box.innerHTML = items.map(c => `
+        <div class="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs cursor-pointer transition ${c.id === state.activeChatId ? 'bg-gold-500/15 text-gold-300' : 'text-zinc-400 hover:bg-white/5'}"
+          onclick="selectChat('${c.id}')">
+          <span class="truncate flex-1">${esc(c.title)}</span>
+          <button onclick="event.stopPropagation();deleteChat('${c.id}')" class="opacity-60 hover:opacity-100 text-zinc-500 hover:text-crimson"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+      `).join('') || '<div class="px-3 text-[11px] text-zinc-600">No chats</div>';
+      lucide.createIcons();
+    }
+
+    function selectChat(id) { state.activeChatId = id; saveState(); renderSideChats(); switchTab('chat'); }
+    function newChat() {
+      const id = 'c' + Date.now();
+      state.chats.unshift({ id, title: 'New Chat', messages: [{ role: 'assistant', text: 'New session started. What shall we create today?' }] });
+      state.activeChatId = id; saveState(); renderSideChats(); switchTab('chat');
+    }
+    function deleteChat(id) {
+      state.chats = state.chats.filter(c => c.id !== id);
+      if (!state.chats.length) state.chats.push({ id: 'c' + Date.now(), title: 'New Chat', messages: [{ role: 'assistant', text: 'Fresh chat ready.' }] });
+      if (state.activeChatId === id) state.activeChatId = state.chats[0].id;
+      saveState(); renderSideChats(); renderChat();
+    }
+
+    function renderChat() {
+      const c = activeChat();
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = c.messages.map((m, i) => {
+        if (m.role === 'user') {
+          return `<div class="max-w-4xl mx-auto flex justify-end"><div class="max-w-[82%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-gold-500 text-black text-sm font-medium whitespace-pre-wrap">${esc(m.text)}</div></div>`;
+        }
+        const prevQ = i > 0 ? c.messages[i - 1].text : '';
+        return `<div class="max-w-4xl mx-auto flex items-start gap-3">
+          <img src="ic_drex_launcher.png" class="w-8 h-8 rounded-xl border border-gold-500/35 shrink-0 object-cover" />
+          <div class="max-w-[82%] space-y-2">
+            <div class="px-4 py-3 rounded-2xl rounded-tl-sm bg-panel border border-gold-500/20 text-sm text-zinc-100 whitespace-pre-wrap">${esc(m.text)}</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openTeach(${JSON.stringify(prevQ).replace(/"/g,'&quot;')},${JSON.stringify(m.text).replace(/"/g,'&quot;')})" class="px-2.5 py-1 rounded-full bg-panel border border-white/10 hover:border-gold-500/40 text-[11px] text-gold-300 flex items-center gap-1"><i data-lucide="wrench" class="w-3 h-3"></i>Teach / Fix</button>
+              <button onclick="saveToLibrary(${JSON.stringify(m.text).replace(/"/g,'&quot;')})" class="px-2.5 py-1 rounded-full bg-panel border border-white/10 hover:border-gold-500/40 text-[11px] text-zinc-300 flex items-center gap-1"><i data-lucide="bookmark-plus" class="w-3 h-3"></i>Save to Library</button>
+              <button onclick="copyText(${JSON.stringify(m.text).replace(/"/g,'&quot;')})" class="px-2.5 py-1 rounded-full bg-panel border border-white/10 hover:border-gold-500/40 text-[11px] text-zinc-300 flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i>Copy</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+      lucide.createIcons();
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      const c = activeChat();
+      if (c.title === 'New Chat' || c.title === 'Welcome to Drex') c.title = text.slice(0, 28);
+      c.messages.push({ role: 'user', text });
+      state.tokens = Math.max(0, state.tokens - 5);
+      saveState(); renderSideChats(); renderChat();
+
+      let reply = '';
+      const matched = state.rules.find(r => text.toLowerCase().includes(r.q.toLowerCase()));
+      if (matched) {
+        reply = matched.a;
+      } else if (state.admin.url && state.admin.url.startsWith('https://')) {
+        try {
+          const res = await fetch(state.admin.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(state.admin.key ? { 'Authorization': 'Bearer ' + state.admin.key } : {}) },
+            body: JSON.stringify({ model: state.admin.model || 'gpt-4o-mini', messages: [{ role: 'system', content: state.persona }, ...c.messages.slice(-8).map(m => ({ role: m.role, content: m.text }))] })
+          });
+          const data = await res.json();
+          reply = data.choices?.[0]?.message?.content || data.reply || 'Cloud API responded without text.';
+        } catch (err) {
+          reply = 'Cloud API error: ' + err.message;
+        }
+      } else {
+        reply = `Drex Local Engine: I received "${text}".\n\nTip: Click "Teach / Fix" below to train a custom reply for this question, or add an HTTPS Cloud API in Admin.`;
+      }
+      c.messages.push({ role: 'assistant', text: reply });
+      saveState(); renderChat();
+    }
+
+    function openTeach(q, a) {
+      document.getElementById('teachQ').value = q || '';
+      document.getElementById('teachA').value = a || '';
+      document.getElementById('teachModal').classList.remove('hidden');
+    }
+    function closeTeach() { document.getElementById('teachModal').classList.add('hidden'); }
+    function saveTeachRule() {
+      const q = document.getElementById('teachQ').value.trim();
+      const a = document.getElementById('teachA').value.trim();
+      if (!q || !a) return toast('Enter both question and answer');
+      state.rules.unshift({ q, a }); saveState(); closeTeach(); toast('Training rule saved');
+      if (!document.getElementById('view-train').classList.contains('hidden')) renderTrain();
+    }
+
+    function renderTrain() {
+      document.getElementById('personaInput').value = state.persona;
+      document.getElementById('rulesList').innerHTML = state.rules.map((r, i) => `
+        <div class="p-3 rounded-xl bg-obsidian border border-white/10 flex items-start justify-between gap-3">
+          <div class="text-xs space-y-1"><div><b class="text-gold-300">Q:</b> ${esc(r.q)}</div><div><b class="text-zinc-400">A:</b> ${esc(r.a)}</div></div>
+          <button onclick="deleteRule(${i})" class="text-zinc-500 hover:text-crimson shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('') || '<div class="text-xs text-zinc-500">No training rules yet.</div>';
+      lucide.createIcons();
+    }
+    function savePersona() { state.persona = document.getElementById('personaInput').value.trim(); saveState(); toast('Persona saved'); }
+    function addRule() {
+      const q = document.getElementById('ruleQ').value.trim();
+      const a = document.getElementById('ruleA').value.trim();
+      if (!q || !a) return toast('Fill both Q & A fields');
+      state.rules.unshift({ q, a }); document.getElementById('ruleQ').value = ''; document.getElementById('ruleA').value = '';
+      saveState(); renderTrain(); toast('Rule added');
+    }
+    function deleteRule(i) { state.rules.splice(i, 1); saveState(); renderTrain(); }
+    function copyJSONL() {
+      const jsonl = state.rules.map(r => JSON.stringify({ messages: [{ role: 'system', content: state.persona }, { role: 'user', content: r.q }, { role: 'assistant', content: r.a }] })).join('\n');
+      copyText(jsonl); toast('JSONL dataset copied');
+    }
+
+    function saveToLibrary(text) {
+      state.library.unshift({ id: Date.now(), text, date: new Date().toLocaleString() });
+      saveState(); toast('Saved to Library');
+    }
+    function renderLibrary() {
+      document.getElementById('libraryList').innerHTML = state.library.map((item, i) => `
+        <div class="p-4 rounded-2xl bg-panel border border-gold-500/20 space-y-2">
+          <div class="text-sm text-zinc-100 whitespace-pre-wrap">${esc(item.text)}</div>
+          <div class="flex items-center justify-between text-[11px] text-zinc-500">
+            <span>${esc(item.date)}</span>
+            <div class="flex gap-2">
+              <button onclick="copyText(${JSON.stringify(item.text).replace(/"/g,'&quot;')})" class="text-gold-300">Copy</button>
+              <button onclick="state.library.splice(${i},1);saveState();renderLibrary();" class="text-crimson">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('') || '<div class="text-sm text-zinc-500 text-center py-12">Your Library is empty. Save any Drex reply to keep it here.</div>';
+    }
+
+    function generateIdeas() {
+      const t = document.getElementById('ideaTopic').value.trim() || 'Luxury AI Brand';
+      const list = [
+        `${t}: 30-second viral hook + gold aesthetic reveal`,
+        `${t}: Behind-the-scenes automation workflow`,
+        `${t}: Minimalist landing page blueprint with high contrast`,
+        `${t}: Community challenge that drives daily engagement`
+      ];
+      document.getElementById('ideasGrid').innerHTML = list.map(item => `
+        <div class="p-4 rounded-2xl bg-panel border border-gold-500/25 space-y-2">
+          <div class="text-sm text-white">${esc(item)}</div>
+          <button onclick="saveToLibrary(${JSON.stringify(item).replace(/"/g,'&quot;')})" class="text-[11px] text-gold-300 font-semibold">+ Save to Library</button>
+        </div>
+      `).join('');
+    }
+
+    function generateVideoConcept() {
+      const p = document.getElementById('videoPrompt').value.trim() || 'Luxury black & gold product launch';
+      const ratio = document.getElementById('videoRatio').value;
+      state.tokens = Math.max(0, state.tokens - 25); saveState();
+      document.getElementById('videoOutput').innerHTML = `
+        <div class="p-4 rounded-xl bg-obsidian border border-gold-500/25 text-xs space-y-2">
+          <div class="font-bold text-gold-300">Storyboard (${esc(ratio)})</div>
+          <div><b>Scene 1 (0-3s):</b> Slow push-in on ${esc(p)}, rim lighting in warm gold.</div>
+          <div><b>Scene 2 (3-7s):</b> Dynamic orbit shot with subtle volumetric haze.</div>
+          <div><b>Scene 3 (7-10s):</b> Clean logo reveal &amp; call-to-action on obsidian backdrop.</div>
+        </div>`;
+    }
+
+    function generateImageCard() {
+      const p = document.getElementById('imagePrompt').value.trim() || 'Gold emblem on obsidian marble';
+      const s = document.getElementById('imageStyle').value;
+      state.tokens = Math.max(0, state.tokens - 15); saveState();
+      const refined = `${p}, ${s}, dramatic rim lighting, ultra-detailed, obsidian black & brushed gold palette, 8k`;
+      document.getElementById('imageOutput').innerHTML += `
+        <div class="p-4 rounded-xl bg-obsidian border border-gold-500/25 space-y-2">
+          <div class="text-[10px] uppercase tracking-widest text-gold-300">${esc(s)}</div>
+          <div class="text-xs text-zinc-200">${esc(refined)}</div>
+          <button onclick="copyText(${JSON.stringify(refined).replace(/"/g,'&quot;')})" class="text-[11px] text-gold-300 font-semibold">Copy Prompt</button>
+        </div>`;
+    }
+
+    function activatePro() { state.pro = !state.pro; saveState(); toast(state.pro ? 'Pro Mode Enabled' : 'Standard Mode'); }
+    function claimTokens() { state.tokens += 250; saveState(); toast('+250 Re-Tokens claimed!'); }
+
+    function renderAdmin() {
+      document.getElementById('apiUrl').value = state.admin.url || '';
+      document.getElementById('apiKey').value = state.admin.key || '';
+      document.getElementById('apiModel').value = state.admin.model || 'gpt-4o-mini';
+    }
+    function saveAdmin() {
+      state.admin = {
+        url: document.getElementById('apiUrl').value.trim(),
+        key: document.getElementById('apiKey').value.trim(),
+        model: document.getElementById('apiModel').value.trim() || 'gpt-4o-mini'
+      };
+      saveState(); toast('API config saved');
+    }
+    function clearAdmin() { state.admin = { url: '', key: '', model: 'gpt-4o-mini' }; saveState(); renderAdmin(); toast('API config cleared'); }
+
+    function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function resetAllData() { localStorage.removeItem(KEY); state = structuredClone(defaultState); saveState(); closeSettings(); renderSideChats(); switchTab('chat'); toast('All local data reset'); }
+    function logoutDemo() { toast('Local session cleared'); }
+
+    function copyText(t) { navigator.clipboard?.writeText(t); toast('Copied to clipboard'); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function updateStats() {
+      document.getElementById('tokenBadge').textContent = state.tokens.toLocaleString();
+      document.getElementById('tokensBig').textContent = state.tokens.toLocaleString();
+      document.getElementById('statChats').textContent = state.chats.length;
+      document.getElementById('statRules').textContent = state.rules.length;
+      document.getElementById('statLib').textContent = state.library.length;
+      document.getElementById('statPro').textContent = state.pro ? 'PRO' : 'Standard';
+      document.getElementById('proStatus').textContent = state.pro ? 'Pro Preview is ACTIVE' : 'Currently on Standard Mode';
+      const apiEl = document.getElementById('apiStatus');
+      if (state.admin.url && state.admin.url.startsWith('https://')) {
+        apiEl.textContent = 'Cloud API'; apiEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-gold-500/20 text-gold-300 border border-gold-500/30';
+      } else {
+        apiEl.textContent = 'Local Engine'; apiEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-400';
+      }
+    }
+
+    renderSideChats();
+    switchTab('chat');
+    updateStats();
+    lucide.createIcons();
+    setTimeout(() => { document.getElementById('splash').classList.add('hide'); }, 1500);
+  </script>
+</body>
+</html>
